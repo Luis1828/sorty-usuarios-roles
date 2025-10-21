@@ -6,7 +6,7 @@ interface AuthContextType {
   loading: boolean
   error: string | null
   login: (email: string, password: string) => Promise<void>
-  register: (email: string, password: string, role?: string) => Promise<void>
+  register: (email: string, password: string, firstName?: string, lastName?: string) => Promise<void>
   logout: () => void
   clearError: () => void
 }
@@ -106,12 +106,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
   }
 
-  const register = async (email: string, password: string, role: string = 'user') => {
+  const register = async (email: string, password: string, firstName?: string, lastName?: string) => {
     setLoading(true)
     setError(null)
 
     try {
-      const response = await apiClient.register(email, password, role)
+      const response = await apiClient.register(email, password, firstName, lastName)
       
       if (response.success && response.data) {
         const { user, token } = response.data

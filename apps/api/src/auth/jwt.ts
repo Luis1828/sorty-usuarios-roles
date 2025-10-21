@@ -6,6 +6,7 @@ export interface JWTPayload {
   userId: string
   email: string
   role: string
+  permissions?: string[]
 }
 
 export function generateToken(payload: JWTPayload): string {

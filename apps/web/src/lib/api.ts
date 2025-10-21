@@ -8,11 +8,25 @@ export interface ApiResponse<T = any> {
   error?: string
 }
 
+export interface Role {
+  id: string
+  name: string
+  description?: string
+  permissions: string[]
+  isActive: boolean
+  createdAt: string
+  updatedAt: string
+}
+
 export interface User {
   id: string
   email: string
-  role: string
+  firstName?: string
+  lastName?: string
+  role: Role
+  isActive: boolean
   createdAt: string
+  updatedAt: string
 }
 
 export interface AuthResponse {
@@ -91,27 +105,82 @@ class ApiClient {
   }
 
   // Auth endpoints
-  async register(email: string, password: string, role: string = 'user'): Promise<ApiResponse<AuthResponse>> {
-    return this.request<AuthResponse>('/auth/register', {
+  async register(email: string, password: string, firstName?: string, lastName?: string): Promise<ApiResponse<AuthResponse>> {
+    return this.request<AuthResponse>('/api/auth/register', {
       method: 'POST',
-      body: JSON.stringify({ email, password, role }),
+      body: JSON.stringify({ email, password, firstName, lastName }),
     })
   }
 
   async login(email: string, password: string): Promise<ApiResponse<AuthResponse>> {
-    return this.request<AuthResponse>('/auth/login', {
+    return this.request<AuthResponse>('/api/auth/login', {
       method: 'POST',
       body: JSON.stringify({ email, password }),
     })
   }
 
   async getMe(): Promise<ApiResponse<{ user: User }>> {
-    return this.request<{ user: User }>('/auth/me')
+    return this.request<{ user: User }>('/api/auth/me')
+  }
+
+  async getAvailableRoles(): Promise<ApiResponse<Role[]>> {
+    return this.request<Role[]>('/api/auth/roles')
+  }
+
+  // Users endpoints
+  async getUsers(): Promise<ApiResponse<User[]>> {
+    return this.request<User[]>('/api/users')
+  }
+
+  async getUser(id: string): Promise<ApiResponse<User>> {
+    return this.request<User>(`/api/users/${id}`)
+  }
+
+  async updateUser(id: string, data: Partial<User>): Promise<ApiResponse<User>> {
+    return this.request<User>(`/api/users/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    })
+  }
+
+  async deleteUser(id: string): Promise<ApiResponse> {
+    return this.request(`/api/users/${id}`, {
+      method: 'DELETE',
+    })
+  }
+
+  // Roles endpoints
+  async getRoles(): Promise<ApiResponse<Role[]>> {
+    return this.request<Role[]>('/api/roles')
+  }
+
+  async getRole(id: string): Promise<ApiResponse<Role>> {
+    return this.request<Role>(`/api/roles/${id}`)
+  }
+
+  async createRole(data: Omit<Role, 'id' | 'createdAt' | 'updatedAt'>): Promise<ApiResponse<Role>> {
+    return this.request<Role>('/api/roles', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    })
+  }
+
+  async updateRole(id: string, data: Partial<Role>): Promise<ApiResponse<Role>> {
+    return this.request<Role>(`/api/roles/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    })
+  }
+
+  async deleteRole(id: string): Promise<ApiResponse> {
+    return this.request(`/api/roles/${id}`, {
+      method: 'DELETE',
+    })
   }
 
   // Assets endpoints
   async getAssets(): Promise<ApiResponse<{ items: any[] }>> {
-    return this.request<{ items: any[] }>('/assets')
+    return this.request<{ items: any[] }>('/api/assets')
   }
 
   // Health check

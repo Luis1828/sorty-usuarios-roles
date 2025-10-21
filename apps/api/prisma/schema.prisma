@@ -11,12 +11,50 @@ model User {
   id        String   @id @default(cuid())
   email     String   @unique
   password  String
-  role      String
+  firstName String?
+  lastName  String?
+  isActive  Boolean  @default(true)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   
+  // Relación con roles
+  roleId    String
+  role      Role     @relation(fields: [roleId], references: [id])
+  
   // Relación con activos creados
   createdAssets Asset[]
+  
+  // Relación con activos asignados
+  assignedAssets AssetAssignment[]
+}
+
+model Role {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  description String?
+  permissions String[] // Array de permisos como strings
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  // Relación con usuarios
+  users User[]
+}
+
+model AssetAssignment {
+  id        String   @id @default(cuid())
+  assetId   String
+  userId    String
+  assignedAt DateTime @default(now())
+  assignedBy String? // ID del usuario que asignó el activo
+  notes     String?
+  
+  // Relaciones
+  asset     Asset    @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@unique([assetId, userId])
+  @@map("asset_assignments")
 }
 
 model Category {
@@ -67,6 +105,9 @@ model Asset {
   // Relaciones
   categoryId    String
   category      Category    @relation(fields: [categoryId], references: [id])
+  
+  // Relación con asignaciones
+  assignments   AssetAssignment[]
   
   // Auditoría
   createdAt     DateTime    @default(now())
